@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Warp - 우주 조 편성 시스템</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+KR:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', 'Orbitron', sans-serif;
+            background: #000000;
+            color: #ffffff;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* 별 배경 애니메이션 */
+        .stars-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+            overflow: hidden;
+        }
+
+        .stars-background::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 60px 70px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 50px 50px, #ddd, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 130px 80px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90px 10px, #fff, rgba(0,0,0,0)),
+                radial-gradient(3px 3px at 140px 120px, #00ffff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 180px 160px, #ff00ff, rgba(0,0,0,0));
+            background-size: 200px 200px;
+            animation: twinkle 5s infinite, starMove 120s linear infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes starMove {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        /* 귀여운 행성들 */
+        .planet {
+            position: absolute;
+            border-radius: 50%;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .planet-saturn {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #f4d03f 0%, #c39b3a 100%);
+            box-shadow: 0 0 30px rgba(244, 208, 63, 0.5);
+            top: 15%;
+            right: 10%;
+            animation: float 25s ease-in-out infinite, spin 40s linear infinite;
+        }
+
+        .planet-saturn::before {
+            content: '';
+            position: absolute;
+            width: 140px;
+            height: 140px;
+            border: 8px solid rgba(255, 200, 100, 0.4);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotateX(70deg);
+        }
+
+        .planet-moon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #e8e8e8 0%, #b8b8b8 100%);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+            top: 60%;
+            left: 8%;
+            animation: float 18s ease-in-out infinite 2s;
+        }
+
+        .planet-moon::before {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: rgba(150, 150, 150, 0.5);
+            border-radius: 50%;
+            top: 20%;
+            left: 30%;
+            box-shadow: 
+                15px 10px 0 -2px rgba(150, 150, 150, 0.4),
+                -5px 25px 0 -3px rgba(150, 150, 150, 0.3);
+        }
+
+        .planet-earth {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 50%, #43e97b 100%);
+            box-shadow: 0 0 25px rgba(79, 172, 254, 0.6);
+            bottom: 20%;
+            right: 15%;
+            animation: float 22s ease-in-out infinite 4s, spin 30s linear infinite;
+        }
+
+        .planet-jupiter {
+            width: 90px;
+            height: 90px;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    #d4a574 0px,
+                    #d4a574 8px,
+                    #c48a5d 8px,
+                    #c48a5d 16px
+                );
+            box-shadow: 0 0 30px rgba(212, 165, 116, 0.5);
+            top: 70%;
+            left: 12%;
+            border-radius: 50%;
+            animation: float 28s ease-in-out infinite 1s;
+        }
+
+        .planet-mars {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #c92a2a 100%);
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.5);
+            top: 30%;
+            left: 20%;
+            animation: float 20s ease-in-out infinite 3s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            25% { transform: translateY(-20px) translateX(10px); }
+            50% { transform: translateY(0) translateX(20px); }
+            75% { transform: translateY(20px) translateX(10px); }
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* 별똥별 효과 */
+        .shooting-star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 10px 2px white;
+            animation: shoot 3s linear infinite;
+        }
+
+        .shooting-star::before {
+            content: '';
+            position: absolute;
+            width: 100px;
+            height: 1px;
+            background: linear-gradient(90deg, white, transparent);
+            top: 0;
+            right: 2px;
+        }
+
+        .shooting-star:nth-child(1) {
+            top: 10%;
+            right: 10%;
+            animation-delay: 0s;
+        }
+
+        .shooting-star:nth-child(2) {
+            top: 30%;
+            right: 30%;
+            animation-delay: 2s;
+        }
+
+        .shooting-star:nth-child(3) {
+            top: 50%;
+            right: 50%;
+            animation-delay: 4s;
+        }
+
+        .shooting-star:nth-child(4) {
+            top: 70%;
+            right: 70%;
+            animation-delay: 6s;
+        }
+
+        @keyframes shoot {
+            0% {
+                transform: translate(0, 0);
+                opacity: 1;
+            }
+            70% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-300px, 300px);
+                opacity: 0;
+            }
+        }
+
+        /* 성운 효과 */
+        .nebula {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.3;
+            animation: nebulaPulse 15s ease-in-out infinite;
+        }
+
+        .nebula-1 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, #ff00ff, transparent);
+            top: 10%;
+            left: 30%;
+        }
+
+        .nebula-2 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, #00ffff, transparent);
+            bottom: 10%;
+            right: 20%;
+            animation-delay: 5s;
+        }
+
+        .nebula-3 {
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, #ffff00, transparent);
+            top: 50%;
+            right: 40%;
+            animation-delay: 10s;
+        }
+
+        @keyframes nebulaPulse {
+            0%, 100% { 
+                opacity: 0.2;
+                transform: scale(1);
+            }
+            50% { 
+                opacity: 0.4;
+                transform: scale(1.2);
+            }
+        }
+
+        /* 섹션 공통 */
+        .section {
+            position: relative;
+            z-index: 1;
+            display: none;
+            width: 100%;
+            height: 100%;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .section.active {
+            display: flex;
+        }
+
+        /* Step 1: 설정 화면 */
+        .setup-container {
+            background: rgba(10, 10, 30, 0.9);
+            border: 3px solid;
+            border-image: linear-gradient(45deg, #00ffff, #ff00ff, #ffff00) 1;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.5);
+            max-width: 600px;
+            width: 90%;
+            animation: glow-border 2s infinite alternate;
+            position: relative;
+            overflow: visible;
+        }
+
+        @keyframes glow-border {
+            from { box-shadow: 0 0 30px rgba(0, 255, 255, 0.5); }
+            to { box-shadow: 0 0 60px rgba(255, 0, 255, 0.8); }
+        }
+
+        /* 설정 화면 장식 요소들 */
+        .setup-decoration {
+            position: absolute;
+            pointer-events: none;
+        }
+
+        /* 귀여운 로켓 */
+        .rocket {
+            position: absolute;
+            top: -80px;
+            right: -60px;
+            width: 50px;
+            height: 70px;
+            animation: rocketFloat 4s ease-in-out infinite;
+        }
+
+        .rocket::before {
+            content: '🚀';
+            font-size: 60px;
+            position: absolute;
+            filter: drop-shadow(0 0 10px rgba(255, 100, 100, 0.8));
+        }
+
+        @keyframes rocketFloat {
+            0%, 100% { transform: translateY(0) rotate(-45deg); }
+            50% { transform: translateY(-20px) rotate(-40deg); }
+        }
+
+        /* UFO */
+        .ufo {
+            position: absolute;
+            bottom: -70px;
+            left: -70px;
+            width: 60px;
+            height: 30px;
+            background: linear-gradient(135deg, #00ffff, #0088ff);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: ufoFloat 5s ease-in-out infinite;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.8);
+        }
+
+        .ufo::before {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 20px;
+            background: linear-gradient(135deg, #88ffff, #00ffff);
+            border-radius: 50%;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .ufo::after {
+            content: '';
+            position: absolute;
+            width: 80px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00ffff, transparent);
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: beam 2s ease-in-out infinite;
+        }
+
+        @keyframes ufoFloat {
+            0%, 100% { transform: translateX(0) translateY(0); }
+            25% { transform: translateX(10px) translateY(-10px); }
+            50% { transform: translateX(0) translateY(-5px); }
+            75% { transform: translateX(-10px) translateY(-10px); }
+        }
+
+        @keyframes beam {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+
+        /* 우주인 */
+        .astronaut {
+            position: absolute;
+            top: 50%;
+            right: -90px;
+            animation: astronautFloat 6s ease-in-out infinite;
+        }
+
+        .astronaut::before {
+            content: '👨‍🚀';
+            font-size: 50px;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+        }
+
+        @keyframes astronautFloat {
+            0%, 100% { transform: translateY(-20px) rotate(10deg); }
+            50% { transform: translateY(20px) rotate(-10deg); }
+        }
+
+        /* 작은 별들 */
+        .setup-star {
+            position: absolute;
+            animation: sparkle 2s ease-in-out infinite;
+        }
+
+        .setup-star::before {
+            content: '✨';
+            font-size: 20px;
+        }
+
+        .setup-star:nth-child(1) {
+            top: -40px;
+            left: 20%;
+            animation-delay: 0s;
+        }
+
+        .setup-star:nth-child(2) {
+            top: -50px;
+            left: 70%;
+            animation-delay: 0.5s;
+        }
+
+        .setup-star:nth-child(3) {
+            bottom: -40px;
+            right: 30%;
+            animation-delay: 1s;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { 
+                opacity: 0.5;
+                transform: scale(1);
+            }
+            50% { 
+                opacity: 1;
+                transform: scale(1.3);
+            }
+        }
+
+        /* 토성 작은 버전 */
+        .mini-saturn {
+            position: absolute;
+            bottom: -60px;
+            right: -80px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #f4d03f, #c39b3a);
+            border-radius: 50%;
+            animation: miniSaturnSpin 20s linear infinite;
+            box-shadow: 0 0 15px rgba(244, 208, 63, 0.6);
+        }
+
+        .mini-saturn::before {
+            content: '';
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            border: 4px solid rgba(255, 200, 100, 0.5);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotateX(70deg);
+        }
+
+        @keyframes miniSaturnSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5em;
+            text-align: center;
+            background: linear-gradient(90deg, #00ffff, #ff00ff, #ffff00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #00ffff;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+            letter-spacing: 2px;
+        }
+
+        label {
+            display: block;
+            color: #00ffff;
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 1.1em;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.8);
+        }
+
+        textarea, input[type="number"] {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #00ffff;
+            color: #ffffff;
+            padding: 15px;
+            font-size: 1em;
+            font-family: 'Noto Sans KR', sans-serif;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            resize: vertical;
+        }
+
+        textarea:focus, input:focus {
+            outline: none;
+            border-color: #ff00ff;
+            box-shadow: 0 0 20px rgba(255, 0, 255, 0.6);
+        }
+
+        textarea {
+            min-height: 150px;
+        }
+
+        .warp-button {
+            width: 100%;
+            padding: 20px;
+            font-size: 1.5em;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            border: none;
+            color: #000;
+            cursor: pointer;
+            border-radius: 15px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .warp-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(255, 0, 255, 1);
+        }
+
+        .warp-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+            transition: left 0.5s;
+        }
+
+        .warp-button:hover::before {
+            left: 100%;
+        }
+
+        /* Step 2: 애니메이션 화면 */
+        #animationCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+        }
+        
+        #animationSection {
+            background: radial-gradient(ellipse at bottom, rgba(27, 39, 53, 0.95) 0%, rgba(9, 10, 15, 0.98) 100%);
+        }
+
+        .countdown {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 10em;
+            font-weight: 900;
+            color: #00ffff;
+            text-shadow: 0 0 50px #00ffff, 0 0 100px #ff00ff;
+            z-index: 10;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.2); }
+        }
+
+        /* 워프 시작 버튼 */
+        .start-warp-button {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 30px 80px;
+            font-size: 2em;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            border: 3px solid #ffffff;
+            color: #000;
+            cursor: pointer;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            z-index: 10;
+            transition: all 0.3s;
+            box-shadow: 0 0 50px rgba(255, 0, 255, 0.8);
+            animation: button-glow 2s infinite alternate;
+        }
+
+        @keyframes button-glow {
+            from { 
+                box-shadow: 0 0 30px rgba(255, 0, 255, 0.8);
+                transform: translate(-50%, -50%) scale(1);
+            }
+            to { 
+                box-shadow: 0 0 80px rgba(0, 255, 255, 1);
+                transform: translate(-50%, -50%) scale(1.05);
+            }
+        }
+
+        .start-warp-button:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+            box-shadow: 0 0 100px rgba(255, 0, 255, 1);
+        }
+
+        .start-warp-button:active {
+            transform: translate(-50%, -50%) scale(0.95);
+        }
+
+        /* 뒤로 가기 버튼 */
+        .back-button {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-family: 'Noto Sans KR', sans-serif;
+            font-weight: 700;
+            background: rgba(10, 10, 30, 0.8);
+            border: 2px solid #00ffff;
+            color: #00ffff;
+            cursor: pointer;
+            border-radius: 10px;
+            z-index: 10;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .back-button:hover {
+            background: rgba(0, 255, 255, 0.2);
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.6);
+        }
+
+        .back-button:active {
+            transform: scale(0.95);
+        }
+
+        /* Flash 효과 */
+        .flash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .flash.active {
+            animation: flash-effect 0.5s;
+        }
+
+        @keyframes flash-effect {
+            0% { opacity: 0; }
+            50% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* Step 3: 결과 화면 */
+        .result-container {
+            width: 95%;
+            height: 95vh;
+            max-width: 100%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .result-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5em;
+            text-align: center;
+            background: linear-gradient(90deg, #00ffff, #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            font-weight: 900;
+            text-transform: uppercase;
+            animation: slideDown 0.8s;
+            flex-shrink: 0;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .teams-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            flex: 1;
+            overflow: hidden;
+            align-content: start;
+            margin-bottom: 20px;
+        }
+
+        .team-card {
+            background: rgba(10, 10, 30, 0.8);
+            border: 3px solid #00ffff;
+            border-radius: 20px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s backwards;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .team-card:nth-child(even) {
+            border-color: #ff00ff;
+        }
+
+        .team-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 40px rgba(0, 255, 255, 0.6);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .team-card:nth-child(1) { animation-delay: 0.1s; }
+        .team-card:nth-child(2) { animation-delay: 0.2s; }
+        .team-card:nth-child(3) { animation-delay: 0.3s; }
+        .team-card:nth-child(4) { animation-delay: 0.4s; }
+        .team-card:nth-child(5) { animation-delay: 0.5s; }
+        .team-card:nth-child(6) { animation-delay: 0.6s; }
+
+        .team-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #00ffff, #ff00ff, #ffff00);
+        }
+
+        .team-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2em;
+            color: #00ffff;
+            margin-bottom: 15px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            flex-shrink: 0;
+        }
+
+        .team-card:nth-child(even) .team-name {
+            color: #ff00ff;
+        }
+
+        .member-list {
+            list-style: none;
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px 15px;
+            align-content: start;
+        }
+
+        .member-item {
+            padding: 10px 12px;
+            background: rgba(0, 255, 255, 0.1);
+            border-left: 5px solid #00ffff;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+
+        .team-card:nth-child(even) .member-item {
+            background: rgba(255, 0, 255, 0.1);
+            border-left-color: #ff00ff;
+        }
+
+        .reset-button {
+            display: block;
+            margin: 0 auto;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            border: none;
+            color: #000;
+            cursor: pointer;
+            border-radius: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .reset-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 40px rgba(255, 0, 255, 1);
+        }
+
+
+        /* 음악 컨트롤 버튼 */
+        .audio-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(10, 10, 30, 0.9);
+            border: 2px solid #00ffff;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.5em;
+        }
+
+        .audio-control:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.8);
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8em; }
+            .setup-container { 
+                padding: 30px;
+                overflow: hidden;
+            }
+            .result-title { font-size: 2.5em; }
+            .teams-grid { 
+                grid-template-columns: 1fr;
+                gap: 25px;
+            }
+            .team-name { font-size: 2em; }
+            .member-list {
+                grid-template-columns: 1fr;
+            }
+            .member-item { font-size: 1em; }
+            .back-button {
+                font-size: 1em;
+                padding: 12px 20px;
+                top: 15px;
+                left: 15px;
+            }
+            .start-warp-button {
+                font-size: 1.5em;
+                padding: 20px 50px;
+            }
+            /* 모바일에서 장식 요소 숨기기 */
+            .setup-decoration {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars-background">
+        <!-- 성운 효과 -->
+        <div class="nebula nebula-1"></div>
+        <div class="nebula nebula-2"></div>
+        <div class="nebula nebula-3"></div>
+        
+        <!-- 귀여운 행성들 -->
+        <div class="planet planet-saturn"></div>
+        <div class="planet planet-moon"></div>
+        <div class="planet planet-earth"></div>
+        <div class="planet planet-jupiter"></div>
+        <div class="planet planet-mars"></div>
+        
+        <!-- 별똥별들 -->
+        <div class="shooting-star"></div>
+        <div class="shooting-star"></div>
+        <div class="shooting-star"></div>
+        <div class="shooting-star"></div>
+    </div>
+    <div class="flash" id="flash"></div>
+
+    <!-- Step 1: 설정 화면 -->
+    <div class="section active" id="setupSection">
+        <div class="setup-container">
+            <!-- 귀여운 우주 장식들 -->
+            <div class="setup-decoration rocket"></div>
+            <div class="setup-decoration ufo"></div>
+            <div class="setup-decoration astronaut"></div>
+            <div class="setup-decoration setup-star"></div>
+            <div class="setup-decoration setup-star"></div>
+            <div class="setup-decoration setup-star"></div>
+            <div class="setup-decoration mini-saturn"></div>
+            
+            <h1>🚀 Space Warp</h1>
+            <p class="subtitle">우주 조 편성 시스템</p>
+            
+            <label for="participants">👨‍🚀 참여자 명단 (줄바꿈 또는 쉼표로 구분)</label>
+            <textarea id="participants" placeholder="홍길동, 김철수, 이영희&#10;박민수, 최지원&#10;정수진"></textarea>
+            
+            <label for="teamCount">🌌 생성할 조의 개수</label>
+            <input type="number" id="teamCount" min="1" max="20" value="3">
+            
+            <button class="warp-button" onclick="startWarp()">🌠 WARP START</button>
+        </div>
+    </div>
+
+    <!-- Step 2: 애니메이션 화면 -->
+    <div class="section" id="animationSection">
+        <canvas id="animationCanvas"></canvas>
+        <div class="countdown" id="countdown" style="display: none;"></div>
+        <button class="start-warp-button" id="startWarpButton" onclick="startWarpAnimation()" style="display: none;">
+            🌠 워프 시작!
+        </button>
+        <button class="back-button" id="backButtonAnim" onclick="goBackToSetup()" style="display: none;">
+            ← 뒤로 가기
+        </button>
+    </div>
+
+    <!-- Step 3: 결과 화면 -->
+    <div class="section" id="resultSection">
+        <div class="result-container">
+            <h2 class="result-title">✨ 조 편성 완료 ✨</h2>
+            <div class="teams-grid" id="teamsGrid"></div>
+            <button class="reset-button" onclick="goBackToSetup()">← 뒤로 가기 (다시 설정)</button>
+        </div>
+    </div>
+
+    <!-- 음악 컨트롤 -->
+    <div class="audio-control" id="audioControl" onclick="toggleAudio()" title="배경음악 켜기/끄기">
+        🔊
+    </div>
+
+    <script>
+        // Web Audio API 설정
+        let audioContext;
+        let backgroundOscillator;
+        let isAudioPlaying = false;
+
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playBackgroundMusic() {
+            initAudio();
+            if (backgroundOscillator) return;
+
+            const oscillator1 = audioContext.createOscillator();
+            const oscillator2 = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator1.type = 'sine';
+            oscillator2.type = 'sine';
+            oscillator1.frequency.setValueAtTime(220, audioContext.currentTime); // A3
+            oscillator2.frequency.setValueAtTime(277, audioContext.currentTime); // C#4
+
+            gainNode.gain.setValueAtTime(0.05, audioContext.currentTime);
+
+            oscillator1.connect(gainNode);
+            oscillator2.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator1.start();
+            oscillator2.start();
+
+            // 주파수 변조로 신비로운 효과
+            setInterval(() => {
+                if (backgroundOscillator) {
+                    const time = audioContext.currentTime;
+                    const freq1 = 220 + Math.sin(time * 0.5) * 20;
+                    const freq2 = 277 + Math.cos(time * 0.3) * 15;
+                    oscillator1.frequency.setValueAtTime(freq1, time);
+                    oscillator2.frequency.setValueAtTime(freq2, time);
+                }
+            }, 100);
+
+            backgroundOscillator = { oscillator1, oscillator2, gainNode };
+            isAudioPlaying = true;
+            document.getElementById('audioControl').textContent = '🔊';
+        }
+
+        function stopBackgroundMusic() {
+            if (backgroundOscillator) {
+                backgroundOscillator.oscillator1.stop();
+                backgroundOscillator.oscillator2.stop();
+                backgroundOscillator = null;
+                isAudioPlaying = false;
+                document.getElementById('audioControl').textContent = '🔇';
+            }
+        }
+
+        function toggleAudio() {
+            if (isAudioPlaying) {
+                stopBackgroundMusic();
+            } else {
+                playBackgroundMusic();
+            }
+        }
+
+        function playWarpSound() {
+            initAudio();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.type = 'sawtooth';
+            oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 1.5);
+
+            gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1.5);
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + 1.5);
+        }
+
+        function playFlashSound() {
+            initAudio();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.type = 'square';
+            oscillator.frequency.setValueAtTime(1000, audioContext.currentTime);
+
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+
+        // 전역 변수
+        let canvas, ctx;
+        let stars = [];
+        let blackHoles = [];
+        let animationFrame;
+        let teams = [];
+        let isFloating = false;
+        let participantsData = [];
+        let teamCountData = 0;
+
+        // Star 클래스
+        class Star {
+            constructor(name, x, y) {
+                this.name = name;
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * 2;
+                this.vy = (Math.random() - 0.5) * 2;
+                this.radius = 8;
+                this.color = `hsl(${Math.random() * 60 + 180}, 100%, 70%)`;
+                this.targetBlackHole = null;
+                this.absorbed = false;
+                this.trail = [];
+            }
+
+            update() {
+                if (this.targetBlackHole && !this.absorbed) {
+                    // 블랙홀로 끌려가는 효과
+                    const dx = this.targetBlackHole.x - this.x;
+                    const dy = this.targetBlackHole.y - this.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 10) {
+                        this.absorbed = true;
+                        return;
+                    }
+
+                    const speed = 15;  // 초고속으로 빨려들어감!
+                    this.vx = (dx / distance) * speed;
+                    this.vy = (dy / distance) * speed;
+
+                    // 꼬리 효과
+                    this.trail.push({ x: this.x, y: this.y });
+                    if (this.trail.length > 20) {
+                        this.trail.shift();
+                    }
+                } else if (!this.targetBlackHole) {
+                    // 자유롭게 떠다니기
+                    if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                    if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+                }
+
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // 경계 제한 (캔버스 밖으로 완전히 나가지 않도록)
+                this.x = Math.max(20, Math.min(canvas.width - 20, this.x));
+                this.y = Math.max(30, Math.min(canvas.height - 30, this.y));
+            }
+
+            draw() {
+                if (this.absorbed) return;
+
+                // 꼬리 그리기 (워프 효과)
+                if (this.trail.length > 0) {
+                    ctx.beginPath();
+                    ctx.moveTo(this.trail[0].x, this.trail[0].y);
+                    for (let i = 1; i < this.trail.length; i++) {
+                        ctx.lineTo(this.trail[i].x, this.trail[i].y);
+                    }
+                    ctx.strokeStyle = this.color;
+                    ctx.lineWidth = 2;
+                    ctx.globalAlpha = 0.5;
+                    ctx.stroke();
+                    ctx.globalAlpha = 1;
+                }
+
+                // 별 그리기
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                // 이름 표시
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 20px Noto Sans KR';
+                ctx.textAlign = 'center';
+                ctx.fillText(this.name, this.x, this.y - 20);
+
+                // 빛나는 효과
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius + 5, 0, Math.PI * 2);
+                ctx.strokeStyle = this.color;
+                ctx.lineWidth = 2;
+                ctx.globalAlpha = 0.4;
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        // BlackHole 클래스
+        class BlackHole {
+            constructor(x, y, teamIndex) {
+                this.x = x;
+                this.y = y;
+                this.radius = 50;
+                this.teamIndex = teamIndex;
+                this.rotation = 0;
+                this.color = `hsl(${teamIndex * 60}, 100%, 50%)`;
+            }
+
+            update() {
+                this.rotation += 0.05;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+
+                // 블랙홀 중심
+                const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, this.radius);
+                gradient.addColorStop(0, '#000000');
+                gradient.addColorStop(0.5, this.color);
+                gradient.addColorStop(1, 'transparent');
+
+                ctx.beginPath();
+                ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = gradient;
+                ctx.fill();
+
+                // 회전하는 링
+                for (let i = 0; i < 3; i++) {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.radius - i * 15, 0, Math.PI * 2);
+                    ctx.strokeStyle = this.color;
+                    ctx.lineWidth = 2;
+                    ctx.globalAlpha = 0.3 + i * 0.2;
+                    ctx.stroke();
+                }
+
+                ctx.globalAlpha = 1;
+                ctx.restore();
+
+                // 조 이름 표시
+                ctx.fillStyle = this.color;
+                ctx.font = 'bold 28px Orbitron';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${this.teamIndex + 1}조`, this.x, this.y + this.radius + 40);
+            }
+        }
+
+        function startWarp() {
+            const participantsText = document.getElementById('participants').value.trim();
+            const teamCount = parseInt(document.getElementById('teamCount').value);
+
+            if (!participantsText) {
+                alert('참여자 명단을 입력해주세요!');
+                return;
+            }
+
+            if (teamCount < 1) {
+                alert('조의 개수는 최소 1개 이상이어야 합니다!');
+                return;
+            }
+
+            // 줄바꿈과 쉼표로 구분
+            const participants = participantsText
+                .split('\n')                    // 먼저 줄바꿈으로 구분
+                .map(line => line.split(','))   // 각 줄을 쉼표로 구분
+                .flat()                         // 2차원 배열을 1차원으로
+                .map(p => p.trim())             // 공백 제거
+                .filter(p => p.length > 0);     // 빈 문자열 제거
+
+            if (participants.length === 0) {
+                alert('참여자가 없습니다!');
+                return;
+            }
+
+            if (teamCount > participants.length) {
+                alert('조의 개수가 참여자 수보다 많을 수 없습니다!');
+                return;
+            }
+
+            console.log(`참여자 ${participants.length}명, ${teamCount}개 조로 편성`);
+            console.log('참여자 목록:', participants);
+
+            // 데이터 저장
+            participantsData = participants;
+            teamCountData = teamCount;
+
+            // 화면 전환
+            document.getElementById('setupSection').classList.remove('active');
+            document.getElementById('animationSection').classList.add('active');
+
+            // 배경음악 시작
+            playBackgroundMusic();
+
+            // 캔버스 초기화 - 별들만 떠다니게
+            initCanvasFloating(participants);
+
+            // 워프 시작 버튼과 뒤로 가기 버튼 표시
+            document.getElementById('startWarpButton').style.display = 'block';
+            document.getElementById('backButtonAnim').style.display = 'block';
+        }
+
+        function startWarpAnimation() {
+            // 버튼들 숨기기
+            document.getElementById('startWarpButton').style.display = 'none';
+            document.getElementById('backButtonAnim').style.display = 'none';
+
+            // 떠다니기 중단
+            isFloating = false;
+
+            // 조 편성
+            teams = assignTeams(participantsData, teamCountData);
+
+            // 5초 카운트다운 후 블랙홀 생성
+            showCountdown(() => {
+                createBlackHoles(teamCountData);
+                assignStarsToBlackHoles();
+                animate();
+            });
+        }
+
+        function initCanvasFloating(participants) {
+            canvas = document.getElementById('animationCanvas');
+            ctx = canvas.getContext('2d');
+
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            // 별(참여자) 생성 - 캔버스 안쪽 영역에만 생성
+            stars = [];
+            const margin = 50;
+            participants.forEach(name => {
+                const x = margin + Math.random() * (canvas.width - margin * 2);
+                const y = margin + Math.random() * (canvas.height - margin * 2);
+                stars.push(new Star(name.trim(), x, y));
+            });
+
+            console.log(`별 ${stars.length}개 생성 완료`);
+
+            // 떠다니기 시작
+            isFloating = true;
+            floatStars();
+        }
+
+        function floatStars() {
+            if (!isFloating) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            stars.forEach(star => {
+                star.update();
+                star.draw();
+            });
+
+            requestAnimationFrame(floatStars);
+        }
+
+        function showCountdown(callback) {
+            const countdownEl = document.getElementById('countdown');
+            countdownEl.style.display = 'block';
+            let count = 3;
+
+            const interval = setInterval(() => {
+                if (count > 0) {
+                    countdownEl.textContent = count;
+                    playFlashSound();
+                    count--;
+                } else {
+                    countdownEl.textContent = 'WARP!';
+                    playWarpSound();
+                    setTimeout(() => {
+                        countdownEl.style.display = 'none';
+                        callback();
+                    }, 600);
+                    clearInterval(interval);
+                }
+            }, 1000);  // 1초로 늘림 (박진감!)
+
+            // 카운트다운 중에도 별들이 떠다니도록
+            const floatInterval = setInterval(() => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                stars.forEach(star => {
+                    star.update();
+                    star.draw();
+                });
+            }, 1000 / 60);
+
+            setTimeout(() => clearInterval(floatInterval), 3600);  // 3*1 + 0.6 = 3.6초
+        }
+
+        function createBlackHoles(count) {
+            blackHoles = [];
+            const cols = Math.ceil(Math.sqrt(count));
+            const rows = Math.ceil(count / cols);
+            const marginX = canvas.width * 0.1;
+            const marginY = canvas.height * 0.1;
+            const spacingX = (canvas.width - marginX * 2) / (cols + 1);
+            const spacingY = (canvas.height - marginY * 2) / (rows + 1);
+
+            for (let i = 0; i < count; i++) {
+                const col = i % cols;
+                const row = Math.floor(i / cols);
+                const x = marginX + spacingX * (col + 1);
+                const y = marginY + spacingY * (row + 1);
+                blackHoles.push(new BlackHole(x, y, i));
+            }
+        }
+
+        function assignTeams(participants, teamCount) {
+            // 랜덤 섞기
+            const shuffled = [...participants].sort(() => Math.random() - 0.5);
+            const teams = Array.from({ length: teamCount }, () => []);
+
+            // 균등 배분
+            shuffled.forEach((participant, index) => {
+                teams[index % teamCount].push(participant);
+            });
+
+            return teams;
+        }
+
+        function assignStarsToBlackHoles() {
+            let assignedCount = 0;
+            let notFoundCount = 0;
+            
+            teams.forEach((team, index) => {
+                team.forEach(memberName => {
+                    const star = stars.find(s => s.name.trim() === memberName.trim());
+                    if (star) {
+                        star.targetBlackHole = blackHoles[index];
+                        assignedCount++;
+                    } else {
+                        console.warn(`별을 찾을 수 없음: "${memberName}"`);
+                        notFoundCount++;
+                    }
+                });
+            });
+            
+            console.log(`조 배치 완료: ${assignedCount}명 성공, ${notFoundCount}명 실패`);
+            console.log(`전체 별 개수: ${stars.length}, 전체 참여자: ${participantsData.length}`);
+            
+            // 배치되지 않은 별이 있는지 확인
+            const unassignedStars = stars.filter(s => !s.targetBlackHole);
+            if (unassignedStars.length > 0) {
+                console.warn(`배치되지 않은 별 ${unassignedStars.length}개:`, unassignedStars.map(s => s.name));
+                // 배치되지 않은 별들을 임의로 조에 배치
+                unassignedStars.forEach((star, idx) => {
+                    star.targetBlackHole = blackHoles[idx % blackHoles.length];
+                });
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            blackHoles.forEach(bh => {
+                bh.update();
+                bh.draw();
+            });
+
+            stars.forEach(star => {
+                star.update();
+                star.draw();
+            });
+
+            // 모든 별이 흡수되었는지 확인
+            if (stars.every(star => star.absorbed)) {
+                setTimeout(() => {
+                    showFlash();
+                    setTimeout(() => {
+                        showResults();
+                    }, 400);
+                }, 300);
+            } else {
+                animationFrame = requestAnimationFrame(animate);
+            }
+        }
+
+        function showFlash() {
+            const flash = document.getElementById('flash');
+            flash.classList.add('active');
+            playFlashSound();
+            setTimeout(() => {
+                flash.classList.remove('active');
+            }, 500);
+        }
+
+        function showResults() {
+            document.getElementById('animationSection').classList.remove('active');
+            document.getElementById('resultSection').classList.add('active');
+
+            const teamsGrid = document.getElementById('teamsGrid');
+            teamsGrid.innerHTML = '';
+
+            // 조 개수에 따라 동적으로 그리드 조정
+            const teamCount = teams.length;
+            if (teamCount <= 2) {
+                teamsGrid.style.gridTemplateColumns = 'repeat(2, 1fr)';
+            } else if (teamCount <= 4) {
+                teamsGrid.style.gridTemplateColumns = 'repeat(2, 1fr)';
+            } else if (teamCount <= 6) {
+                teamsGrid.style.gridTemplateColumns = 'repeat(3, 1fr)';
+            } else if (teamCount <= 9) {
+                teamsGrid.style.gridTemplateColumns = 'repeat(3, 1fr)';
+            } else if (teamCount <= 12) {
+                teamsGrid.style.gridTemplateColumns = 'repeat(4, 1fr)';
+            } else {
+                teamsGrid.style.gridTemplateColumns = 'repeat(auto-fit, minmax(200px, 1fr))';
+            }
+
+            teams.forEach((team, index) => {
+                const teamCard = document.createElement('div');
+                teamCard.className = 'team-card';
+
+                const teamName = document.createElement('h3');
+                teamName.className = 'team-name';
+                teamName.textContent = `${index + 1}조`;
+
+                const memberList = document.createElement('ul');
+                memberList.className = 'member-list';
+
+                team.forEach(member => {
+                    const memberItem = document.createElement('li');
+                    memberItem.className = 'member-item';
+                    memberItem.textContent = member;
+                    memberList.appendChild(memberItem);
+                });
+
+                teamCard.appendChild(teamName);
+                teamCard.appendChild(memberList);
+                teamsGrid.appendChild(teamCard);
+            });
+        }
+
+        function goBackToSetup() {
+            // 애니메이션 정리
+            if (animationFrame) {
+                cancelAnimationFrame(animationFrame);
+            }
+
+            // 떠다니기 중단
+            isFloating = false;
+
+            // 데이터 초기화
+            stars = [];
+            blackHoles = [];
+            teams = [];
+
+            // 버튼 숨기기
+            document.getElementById('startWarpButton').style.display = 'none';
+            document.getElementById('backButtonAnim').style.display = 'none';
+            document.getElementById('countdown').style.display = 'none';
+
+            // 화면 전환
+            document.getElementById('animationSection').classList.remove('active');
+            document.getElementById('resultSection').classList.remove('active');
+            document.getElementById('setupSection').classList.add('active');
+
+            // 참여자 데이터는 유지 (수정 가능하도록)
+            // participantsData와 teamCountData는 유지
+        }
+
+        // 리사이즈 이벤트
+        window.addEventListener('resize', () => {
+            if (canvas) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        });
+
+        // 초기 오디오 시작 (사용자 인터랙션 필요)
+        document.addEventListener('click', () => {
+            if (!audioContext) {
+                initAudio();
+            }
+        }, { once: true });
+    </script>
+</body>
+</html>
